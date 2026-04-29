@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MumzMatch — AI-powered gift finder for moms and babies on Mumzworld. Find the perfect gift in English or Arabic in seconds." />
+  <title>MumzMatch — Smart Gift Finder by Mumzworld</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎁</span>
+        <div>
+          <span class="logo-name">MumzMatch</span>
+          <span class="logo-sub">by Mumzworld AI</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <span class="badge-pill">✨ Powered by Gemini</span>
+        <span class="badge-pill badge-lang">🌐 EN · عربي</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">🌸 AI-Powered · Bilingual · Validated</div>
+      <h1 class="hero-title">
+        Find the <span class="gradient-text">perfect gift</span><br/>for every mom &amp; baby
+      </h1>
+      <p class="hero-subtitle">
+        Tell us who you're shopping for in English or Arabic — MumzMatch finds curated picks from Mumzworld's catalog with honest reasoning and clear confidence scores.
+      </p>
+
+      <!-- Search Box -->
+      <div class="search-card" id="searchCard">
+        <div class="search-examples">
+          <span class="examples-label">Try:</span>
+          <button class="example-chip" onclick="setExample(this)" data-query="thoughtful gift for a friend with a 6-month-old, under 200 AED">🍼 6-month gift, AED 200</button>
+          <button class="example-chip" onclick="setExample(this)" data-query="Gift for a newborn baby girl, budget under 150 AED">👶 Newborn girl, AED 150</button>
+          <button class="example-chip" onclick="setExample(this)" data-query="أريد هدية لطفل عمره شهرين، الميزانية 150 درهم">🇦🇪 Arabic query</button>
+          <button class="example-chip" onclick="setExample(this)" data-query="I want to buy a PlayStation 5 for myself">❌ Out of scope</button>
+        </div>
+
+        <div class="search-input-wrapper">
+          <textarea
+            id="queryInput"
+            class="search-input"
+            placeholder="e.g., thoughtful gift for a friend with a 6-month-old, under 200 AED  |  أريد هدية لطفل عمره ٣ أشهر"
+            rows="2"
+            maxlength="500"
+          ></textarea>
+          <div class="search-input-footer">
+            <span class="char-count" id="charCount">0 / 500</span>
+            <button class="search-btn" id="searchBtn" onclick="submitQuery()">
+              <span class="search-btn-text">Find Gifts</span>
+              <span class="search-btn-icon">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats bar -->
+      <div class="stats-bar">
+        <div class="stat"><span class="stat-num">40</span><span class="stat-label">Products</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">9</span><span class="stat-label">Categories</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">EN·AR</span><span class="stat-label">Bilingual</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Validated</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Results Section ────────────────────────────────────────────────── -->
+  <main class="results-section" id="resultsSection" style="display:none;">
+    <div class="results-inner">
+
+      <!-- Loading State -->
+      <div class="loading-state" id="loadingState" style="display:none;">
+        <div class="loading-orb">
+          <div class="orb-ring ring-1"></div>
+          <div class="orb-ring ring-2"></div>
+          <div class="orb-ring ring-3"></div>
+          <span class="orb-icon">🎁</span>
+        </div>
+        <p class="loading-text">MumzMatch is finding the perfect gifts…</p>
+        <p class="loading-sub">Analyzing your query · Checking catalog · Validating output</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" id="errorState" style="display:none;">
+        <div class="error-icon">⚠️</div>
+        <h3 class="error-title">Something went wrong</h3>
+        <p class="error-message" id="errorMessage"></p>
+        <button class="retry-btn" onclick="resetToSearch()">Try Again</button>
+      </div>
+
+      <!-- Results Content -->
+      <div id="resultsContent" style="display:none;">
+
+        <!-- Query Understanding -->
+        <div class="query-understanding" id="queryUnderstanding">
+          <div class="qu-header">
+            <span class="qu-icon">🧠</span>
+            <span class="qu-label">I understood your request as:</span>
+          </div>
+          <div class="qu-body">
+            <div class="qu-text en-text" id="quEn"></div>
+            <div class="qu-divider">·</div>
+            <div class="qu-text ar-text" id="quAr" dir="rtl"></div>
+          </div>
+          <div class="qu-meta" id="quMeta"></div>
+        </div>
+
+        <!-- Refusal Card -->
+        <div class="refusal-card" id="refusalCard" style="display:none;">
+          <div class="refusal-icon">🚫</div>
+          <h3 class="refusal-title">Out of Scope</h3>
+          <p class="refusal-en" id="refusalEn"></p>
+          <p class="refusal-ar" id="refusalAr" dir="rtl"></p>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendationsArea" style="display:none;">
+          <div class="recs-header">
+            <h2 class="recs-title">🎀 Gift Recommendations</h2>
+            <div class="recs-count" id="recsCount"></div>
+          </div>
+          <div class="recs-grid" id="recsGrid"></div>
+        </div>
+
+        <!-- Caveat -->
+        <div class="caveat-card" id="caveatCard" style="display:none;">
+          <span class="caveat-icon">💡</span>
+          <div>
+            <p class="caveat-en" id="caveatEn"></p>
+            <p class="caveat-ar" id="caveatAr" dir="rtl"></p>
+          </div>
+        </div>
+
+        <!-- New Search Button -->
+        <div class="new-search-wrapper">
+          <button class="new-search-btn" onclick="resetToSearch()">
+            ← New Search
+          </button>
+          <div class="validation-badge" id="validationBadge">
+            <span class="vb-icon">✓</span>
+            Schema Validated
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ── How It Works ───────────────────────────────────────────────────── -->
+  <section class="how-it-works" id="howItWorks">
+    <div class="hiw-inner">
+      <h2 class="hiw-title">How MumzMatch Works</h2>
+      <p class="hiw-sub">Non-trivial AI engineering, not just a prompt wrapper</p>
+      <div class="hiw-grid">
+        <div class="hiw-card">
+          <div class="hiw-icon">📝</div>
+          <h3>Natural Language Input</h3>
+          <p>Ask in English or Arabic, even code-switching. The model detects language and context automatically.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-icon">🤖</div>
+          <h3>Gemini 2.0 Flash Agent</h3>
+          <p>A grounded agent with your entire Mumzworld catalog in context. JSON mode forces valid structured output.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-icon">✅</div>
+          <h3>Pydantic Validation</h3>
+          <p>Every response is schema-validated. Budget exceeded? Wrong age range? The validator catches it before you see it.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-icon">🌍</div>
+          <h3>Native Arabic Output</h3>
+          <p>Arabic copy is written as native Gulf-Arabic, not translated. The model is instructed to use خليجي/فصحى blend.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-icon">🚫</div>
+          <h3>Graceful Refusal</h3>
+          <p>Out-of-scope queries (cars, pets, alcohol) are refused with a clear bilingual explanation — never silently ignored.</p>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-icon">🧪</div>
+          <h3>Evaluated Rigorously</h3>
+          <p>16 test cases across 6 categories: budget, age, refusal, uncertainty, multilingual, and schema validity.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">🎁</span>
+        <span>MumzMatch — Mumzworld AI Engineering Intern Track A</span>
+      </div>
+      <div class="footer-links">
+        <span>Gemini 2.0 Flash · Pydantic v2 · FastAPI · 40 Products · 16 Evals</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
